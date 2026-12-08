@@ -43,7 +43,7 @@ function aim(l,target,pole){
  const lower=r.end.clone().sub(r.elbow).normalize().applyQuaternion(l.shoulder.quaternion.clone().invert());
  l.elbow.quaternion.setFromUnitVectors(DOWN,lower);return r;
 }
-export function buildStage(environment="studio",profile=null,direction=null){
+export function buildStage(environment="studio",profile=null,direction=null,portrait=null){
  if(!["studio","forest","city"].includes(environment))throw Error("invalid environment");
  const scene=new T.Scene();scene.background=new T.Color(environment==="forest"?0x172e32:0x111d35);scene.fog=new T.FogExp2(scene.background,.032);
  const root=new T.Group();root.name="organic_avatar";scene.add(root);
@@ -80,6 +80,7 @@ export function buildStage(environment="studio",profile=null,direction=null){
  mouthGeo.setAttribute("position",new T.Float32BufferAttribute(closed,3));
  mouthGeo.morphAttributes.position=[new T.Float32BufferAttribute(open,3),new T.Float32BufferAttribute(smile,3),new T.Float32BufferAttribute(round,3)];mouthGeo.computeVertexNormals();
  const mouth=mesh(head,mouthGeo,dark,[0,-.104,.173]);mouth.updateMorphTargets();
+ if(portrait){for(const child of head.children)child.visible=false;const c=document.createElement("canvas");c.width=c.height=320;const g=c.getContext("2d");g.beginPath();g.ellipse(160,160,150,158,0,0,Math.PI*2);g.clip();g.drawImage(portrait,0,0,320,320);const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;mesh(head,new T.PlaneGeometry(.46,.51),new T.MeshBasicMaterial({map:tex,transparent:true,side:T.DoubleSide,depthWrite:false}),[0,0,.21]);}
  const arms=[],legs=[];
  const secondary=[];
  if(profile){
@@ -117,6 +118,7 @@ export function buildStage(environment="studio",profile=null,direction=null){
   const l=limb(root,[side*.12,.76,0],pants,.083,.69);
   const foot=sphere(l.end,.095,shoe,[0,-.025,.055],[.75,.52,1.3]);l.foot=foot;legs.push(l);
  }
+ if(portrait){for(const child of head.children)if(child.material?.map!==undefined&&!child.material.map)child.visible=false;}
  const ground=mesh(scene,new T.PlaneGeometry(30,30),mat(environment==="forest"?0x294943:0x29374e,.88),[0,0,0]);ground.rotation.x=-Math.PI/2;ground.castShadow=false;
  const platform=mesh(scene,new T.CylinderGeometry(1.25,1.35,.11,64),mat(0x354b61,.42,.25),[0,.055,0]);root.position.y=.11;
  if(environment==="studio"){
@@ -149,7 +151,15 @@ export function buildStage(environment="studio",profile=null,direction=null){
    root.rotation.y=.035*Math.sin(t*1.3);root.position.y=.075+.008*Math.sin(t*2.1);
    for(let i=0;i<2;i++){
     const side=i?1:-1;
-    aim(arms[i],new T.Vector3(side*(.12+.12*gesture),-.43+.22*gesture,.13+.09*Math.sin(t*2+side)),new T.Vector3(side,0,.25));
+    const k=direction?.intensity??1,action=direction?.gesture||"explain",s=Math.sin(t*6);let tx=side*(.12+.12*gesture),ty=-.43+.22*gesture,tz=.13+.09*Math.sin(t*2+side);
+    if(action==="wave"&&i){tx=.22+.04*s;ty=.29+.08*s;tz=.12}
+    if(action==="point"&&i){tx=.49;ty=.04;tz=.10}
+    if(action==="present"){tx=side*.39;ty=-.12;tz=.19}
+    if(action==="think"&&i){tx=-.12;ty=.29;tz=.19}
+    if(action==="happy"||action==="surprise"){tx=side*.30;ty=.24+.06*s;tz=.11}
+    if(action==="idle"){tx=side*.035;ty=-.51;tz=.02}
+    if(action==="walk"){tx=side*.05;ty=-.43;tz=.22*Math.sin(t*3.4+side*1.57)}
+    aim(arms[i],new T.Vector3(tx*k, -.51+(ty+.51)*k,tz*k),new T.Vector3(side,0,.25));
     // Stationary presenter: feet stay near a fixed stage contact plane.
     const inv=root.quaternion.clone().invert();
     const foot=new T.Vector3(side*.155,.11+.074,.04).sub(root.position).applyQuaternion(inv).sub(legs[i].holder.position);

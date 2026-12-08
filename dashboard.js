@@ -11,6 +11,8 @@ const tools=[
 ["scene","Editor de cenas","animate","ferramentas/scene-editor.html","Edite títulos, cenários, zoom e pan de efeitos.","Editor de planos","S"],
 ["library","Personagens e mundos","assets","biblioteca/","Explore rigs procedurais, poses, expressões e cenários.","Biblioteca SVG","P"],
 ["materials","Materiais animados","assets","biblioteca/materials.html","Prévia de materiais procedurais e exportação PNG.","Canvas · materiais","▧"],
+["projects","Meus projetos","create","projects.html","Retome seus rascunhos 2D e 3D no navegador.","Projetos locais","F"],
+["myavatars","Meus personagens","create","characters.html","Importe sua foto, recorte e anime um personagem próprio.","Biblioteca pessoal · local","P"],
 ["creator","Criador de identidade","assets","ferramentas/character-creator.html","Configure cores, roupas, acessórios e perfil do avatar.","Perfil JSON","I"],
 ["audio","Laboratório de áudio","audio","audio.html","Analise e escute áudio local; teste efeitos originais.","Web Audio local","♪"],
 ["review","Revisão de qualidade","production","ferramentas/creative-studio.html","Abra MP4, timeline e relatório de auditoria, confira hash.","Revisão local","Q"],
