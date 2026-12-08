@@ -1,0 +1,16 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="VMotion Studio — editor de animação local"><title>VMotion Studio</title><link rel="stylesheet" href="style.css"></head><body>
+<header><div class="brand"><span class="mark">V</span><div><strong>VMotion</strong><small>CREATIVE STUDIO</small></div></div><span class="local">Processamento local</span></header>
+<main><section class="intro"><p class="eyebrow">ESTÚDIO DE ANIMAÇÃO</p><h1>Da ideia ao movimento.</h1><p>Crie uma animação, personalize os elementos e exporte uma prévia diretamente no navegador.</p></section>
+<nav aria-label="Estilos de produção"><button class="mode active" data-mode="motion">Motion Design</button><button class="mode" data-mode="cartoon">Cartoon 2D</button><a class="mode" href="./3d/">Estúdio 3D ↗</a></nav>
+<div class="workspace"><section class="panel settings"><h2 id="styleTitle">Motion Design</h2><p class="sub" id="styleDescription">Animações de código e conteúdo educacional.</p>
+<label>Título<input id="title" maxlength="45" value="Código em movimento"></label>
+<label id="label1">Linha de código 1<textarea id="line1" maxlength="90" rows="2">const ideia = criar();</textarea></label>
+<label id="label2">Linha de código 2<textarea id="line2" maxlength="90" rows="2">animar(ideia);</textarea></label>
+<label>Mensagem final<input id="cta" maxlength="45" value="Crie. Teste. Evolua."></label>
+<label>Cor de destaque<input id="accent" type="color" value="#6ce4bc"></label>
+<label>Duração <select id="duration"><option value="8">8 segundos</option><option value="12">12 segundos</option><option value="15">15 segundos</option></select></label>
+<label class="check"><input type="checkbox" id="sound" checked> Efeitos sonoros na exportação</label>
+<div class="actions"><button id="export">Exportar vídeo WebM</button><button id="save" class="secondary">Salvar projeto JSON</button></div>
+<label class="file">Abrir projeto JSON<input type="file" id="load" accept=".json,application/json"></label><p id="status" role="status">Pronto para editar.</p>
+</section><section class="panel preview"><div class="preview-head"><h2>Monitor</h2><span>720 × 1280 · 30 FPS</span></div><div class="stage"><canvas id="canvas" width="720" height="1280" aria-label="Animação em prévia"></canvas></div><input id="time" type="range" min="0" max="8" step=".01" value="0" aria-label="Tempo da animação"><div class="transport"><button id="play" class="secondary">Reproduzir</button><button id="pause" class="secondary">Pausar</button><span id="clock">0,00 / 8 s</span></div><p class="sub">Prévia sem locução. A exportação usa gravação em tempo real e depende do suporte do navegador.</p></section></div>
+<section class="note"><h2>Modo local e privado</h2><p>Seus projetos ficam no dispositivo. Os editores 2D e 3D funcionam no navegador; narração neural, Blender, MP4 final e renderização distribuída requerem o motor separado do VMotion. Esta versão não oferece login, cobrança ou servidor de processamento.</p></section></main><footer>VMotion Studio · versão de revisão pública · sem upload de projetos</footer><script type="module" src="studio.js"></script></body></html>
