@@ -12,6 +12,7 @@ const tools=[
 ["library","Personagens e mundos","assets","biblioteca/","Explore rigs procedurais, poses, expressões e cenários.","Biblioteca SVG","P"],
 ["materials","Materiais animados","assets","biblioteca/materials.html","Prévia de materiais procedurais e exportação PNG.","Canvas · materiais","▧"],
 ["projects","Meus projetos","create","projects.html","Retome seus rascunhos 2D e 3D no navegador.","Projetos locais","F"],
+["story","Histórias animadas","create","story.html","Personagens recorrentes, diálogos, cenários, atuação e cortes.","Estúdio narrativo 2D","H"],
 ["ai-character","Criar personagem IA","create","ia.html","Referência, estilo, motor local e aprovação da arte gerada.","Requer motor externo","IA"],
 ["myavatars","Meus personagens","create","characters.html","Importe sua foto, recorte e anime um personagem próprio.","Biblioteca pessoal · local","P"],
 ["creator","Criador de identidade","assets","ferramentas/character-creator.html","Configure cores, roupas, acessórios e perfil do avatar.","Perfil JSON","I"],
