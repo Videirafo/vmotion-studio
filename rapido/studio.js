@@ -1,5 +1,5 @@
 import {requestedProject,saveProject} from "../projects.mjs";
-import {avatars,activeAvatar,loadPuppet,drawPuppet,motions,selectAvatar} from "../puppet.mjs";
+import {avatars,activeAvatar,loadPuppet,drawPuppet,motions,selectAvatar} from "../puppet.mjs?v=identity3";
 const $=id=>document.getElementById(id),canvas=$("canvas"),ctx=canvas.getContext("2d");
 const presets={
 motion:{title:"Código em movimento",line1:"const ideia = criar();",line2:"animar(ideia);",cta:"Crie. Teste. Evolua.",accent:"#6ce4bc",duration:8,sound:true},
