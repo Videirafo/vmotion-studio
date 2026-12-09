@@ -10,6 +10,7 @@ const tools=[
 ["offline","Trajetória offline","animate","camera/offline-track.html","Importe e interpole posições e quaternions de câmera.","JSON local","↗"],
 ["timeline","Timeline multicamadas","animate","ferramentas/multitrack-editor.html","Ajuste tempos de overlays e efeitos em um plano existente.","Editor de planos","T"],
 ["scene","Editor de cenas","animate","ferramentas/scene-editor.html","Edite títulos, cenários, zoom e pan de efeitos.","Editor de planos","S"],
+["gltf","Personagens 3D articulados","assets","articulated.html","Importe GLTF/GLB local, examine ossos, deformações e animações. Notebook Compute Lab.","Rig · WebGL · local","3D"],
 ["library","Personagens e mundos","assets","biblioteca/","Explore rigs procedurais, poses, expressões e cenários.","Biblioteca SVG","P"],
 ["materials","Materiais animados","assets","biblioteca/materials.html","Prévia de materiais procedurais e exportação PNG.","Canvas · materiais","▧"],
 ["projects","Meus projetos","create","projects.html","Retome histórias completas e rascunhos 2D/3D no navegador.","Projetos locais","F"],

@@ -22,4 +22,5 @@ jobs:
       - run: node test-diorama-production.mjs
       - run: node test-unified-production.mjs
       - run: node test-production-v30.mjs
+      - run: node test-articulated-import.mjs
       - run: python -B -m unittest discover -s local-ai -p 'test_*.py'

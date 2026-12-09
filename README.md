@@ -64,3 +64,6 @@ Histórias and Diorama now export a shared bounded production job, with exact-fr
 
 ## Production V24–V30
 Weighted limb skinning, mouth morph targets, Compute Lab alignment import, Full HD offline audio jobs, private route adapter and shared scene review timeline. See [scope, acceptance and commands](PRODUCTION-V30.md). Neural personal 3D and full unified editing remain pending.
+
+## Articulated import and Compute Lab research
+Local GLTF/GLB character preview, skin/morph/animation inspection, original Compute Lab rig example and a private Kaggle CUDA research notebook. See [ARTICULATED-IMPORT.md](ARTICULATED-IMPORT.md) for evidence, import restrictions, and remaining neural/identity/timeline gates.
