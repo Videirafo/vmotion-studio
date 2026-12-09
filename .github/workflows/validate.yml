@@ -18,4 +18,5 @@ jobs:
       - run: node test-story-projects.mjs
       - run: node test-character-library.mjs
       - run: node test-prompt-character.mjs
+      - run: node test-diorama.mjs
       - run: python -B -m unittest discover -s local-ai -p 'test_*.py'

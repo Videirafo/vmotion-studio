@@ -2,6 +2,7 @@ const categories=[["all","Início","⌂"],["create","Criação","＋"],["animate
 const tools=[
 ["quick","Motion Design e Cartoon","create","rapido/","Animações rápidas 2D, edição de textos e exportação WebM.","2D · navegador","M"],
 ["three","Estúdio 3D","create","3d/","Avatar, ambientes, câmera e prévia WebGL em tempo real.","3D · navegador","3D"],
+["diorama","Diorama Studio","create","diorama.html","Mundos em miniatura 3D, pixel art, elenco articulado e câmera orbital.","WebGL · exportação local","D3"],
 ["doc","Documentário","create","documentario/","Tema, roteiro, fontes, locução e sete etapas de produção.","Planejamento","D"],
 ["design","Composição vetorial","animate","design-motion/","Camadas, estados, tokens e interpolação de keyframes.","Editor Canvas","V"],
 ["rig","Animation Studio","animate","animacao/","Rig articulado, poses, expressões, keyframes e curva de voz local.","SVG · 30 FPS","A"],

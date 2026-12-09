@@ -1,4 +1,4 @@
-import {requestedProject,saveProject} from "../projects.mjs";
+import {requestedProject,saveProject} from "../projects.mjs?v=diorama11";
 import {avatars,activeAvatar,loadPuppet,drawPuppet,motions,selectAvatar} from "../puppet.mjs?v=identity9";
 const $=id=>document.getElementById(id),canvas=$("canvas"),ctx=canvas.getContext("2d");
 const presets={
