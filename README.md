@@ -58,3 +58,6 @@ Original Three.js miniature scenes inspired by sloemo01/diorama (MIT, v5.7.0 met
 
 ## V12–V20 — Diorama Production
 Expanded the existing studio to ten worlds, four actor profiles, static GLB geometry and reviewed local source metadata, two neural dialogue turns, a three-cut camera, local personal-art plane, static Blender snapshot, square MP4 conversion and grouped editor controls. See [specification and acceptance evidence](DIORAMA-PRODUCTION-SPEC.md). This is a bounded implementation across nine planned cycles, not a claim of full physical simulation, generative 3D, animated Blender export or complete cross-editor unification. No additional paid dependencies.
+
+## V21 — Unified offline production
+Histórias and Diorama now export a shared bounded production job, with exact-frame preview and a local isolated Chrome + FFmpeg runner. Diorama adds procedural facial articulation and synthetic Compute Lab gesture import. See [OFFLINE-PRODUCTION.md](OFFLINE-PRODUCTION.md) for operation, evidence and limits. No neural 3D model was executed; the existing Compute Lab procedural glTF generator was exercised separately.
