@@ -11,14 +11,14 @@ const tools=[
 ["scene","Editor de cenas","animate","ferramentas/scene-editor.html","Edite títulos, cenários, zoom e pan de efeitos.","Editor de planos","S"],
 ["library","Personagens e mundos","assets","biblioteca/","Explore rigs procedurais, poses, expressões e cenários.","Biblioteca SVG","P"],
 ["materials","Materiais animados","assets","biblioteca/materials.html","Prévia de materiais procedurais e exportação PNG.","Canvas · materiais","▧"],
-["projects","Meus projetos","create","projects.html","Retome seus rascunhos 2D e 3D no navegador.","Projetos locais","F"],
+["projects","Meus projetos","create","projects.html","Retome histórias completas e rascunhos 2D/3D no navegador.","Projetos locais","F"],
 ["story","Histórias animadas","create","story.html","Personagens recorrentes, diálogos, cenários, atuação e cortes.","Estúdio narrativo 2D","H"],
 ["ai-character","Criar personagem IA","create","ia.html","Referência, estilo, motor local e aprovação da arte gerada.","Requer motor externo","IA"],
 ["myavatars","Meus personagens","create","characters.html","Importe sua foto, recorte e anime um personagem próprio.","Biblioteca pessoal · local","P"],
 ["creator","Criador de identidade","assets","ferramentas/character-creator.html","Configure cores, roupas, acessórios e perfil do avatar.","Perfil JSON","I"],
 ["audio","Laboratório de áudio","audio","audio.html","Analise e escute áudio local; teste efeitos originais.","Web Audio local","♪"],
 ["review","Revisão de qualidade","production","ferramentas/creative-studio.html","Abra MP4, timeline e relatório de auditoria, confira hash.","Revisão local","Q"],
-["render","Central de renderização","production","render.html","Veja requisitos e fluxo para voz neural, MP4, Blender e lotes.","Motor externo","R"]];
+["render","Central de renderização","production","render.html","Veja motores disponíveis, exportação MP4, Blender e lotes.","Produção local","R"]];
 let selected="all",query="",favorites=[];try{favorites=JSON.parse(localStorage.getItem("vmotion-public-favorites")||"[]");if(!Array.isArray(favorites))favorites=[]}catch{}
 const $=id=>document.getElementById(id);
 function choose(id){selected=id;query="";$("search").value="";render();$("sidebar").classList.remove("open");$("menu").setAttribute("aria-expanded","false")}

@@ -1,0 +1,16 @@
+import assert from "node:assert/strict";
+import {example} from "./story.mjs";
+import {pack,unpack,pcm} from "./story-projects.mjs";
+const samples=Float32Array.from({length:24000},(_,i)=>.15*Math.sin(i*2*Math.PI*220/24000));
+const b={duration:1,sampleRate:24000,length:samples.length,numberOfChannels:1,getChannelData:()=>samples};
+assert.equal(pcm(b).byteLength,48044);
+const plan=structuredClone(example),bundle=await pack(plan,[b,null,null,null],[[{start:0,end:.2,value:"D"}]],[]);
+const ctx={decodeAudioData:async raw=>({duration:(raw.byteLength-44)/48000})};
+const restored=await unpack(bundle,ctx);
+assert.equal(restored.audio[0].duration,1);assert.equal(restored.mouth[0][0].value,"D");assert.equal(restored.audio[1],null);
+const tampered=structuredClone(bundle);tampered.clips[0].sha256="0".repeat(64);
+await assert.rejects(unpack(tampered,ctx),/Hash/);
+const bad=structuredClone(bundle);bad.plan.characters[0].avatarId="missing";
+await assert.rejects(unpack(bad,ctx),/Arte pessoal/);
+await assert.rejects(pack(bad.plan,[],[],[]),/Arte pessoal/);
+console.log("PORTABLE_PROJECT_CONTRACT_PASS");
