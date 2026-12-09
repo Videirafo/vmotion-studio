@@ -53,3 +53,24 @@ def render_command(store,key,repo,python,chrome=None):
     cmd=[str(python),str(repo/"local-ai"/"render_job.py"),str(p),str(out)]
     if chrome:cmd+=["--chrome",str(chrome)]
     return cmd
+
+def reference_catalog(root):
+    config=root/"unified-library.json"
+    if not config.is_file():return []
+    if config.stat().st_size>4096:raise ValueError("Configuração inválida.")
+    base=Path(json.loads(config.read_text(encoding="utf-8"))["catalog_directory"]).resolve(strict=True)
+    cat=base/"catalog.json"
+    if not cat.is_file() or cat.stat().st_size>2*1024*1024:raise ValueError("Catálogo inválido.")
+    rows=json.loads(cat.read_text(encoding="utf-8"))["assets"]
+    if not isinstance(rows,list) or len(rows)>2000:raise ValueError("Catálogo acima do limite.")
+    return [{ "id":x["id"],"path":x["path"],"kind":x["kind"],"preview":bool(x.get("preview")),"rights":"unverified","use":"reference_only"} for x in rows if isinstance(x,dict) and re.fullmatch(r"[a-f0-9]{24}",str(x.get("id",""))) and isinstance(x.get("path"),str) and x.get("kind") in ("image","video","audio","document")]
+
+def reference_preview(root,key):
+    if not re.fullmatch(r"[a-f0-9]{24}",key):raise ValueError("Referência inválida.")
+    if not any(x["id"]==key and x["preview"] for x in reference_catalog(root)):raise ValueError("Prévia indisponível.")
+    base=Path(json.loads((root/"unified-library.json").read_text(encoding="utf-8"))["catalog_directory"]).resolve(strict=True)
+    folder=(base/"previews").resolve(strict=True)
+    if not folder.is_relative_to(base):raise ValueError("Diretório inválido.")
+    path=folder/(key+".jpg")
+    if path.is_symlink() or not path.is_file() or not path.resolve().is_relative_to(folder) or path.stat().st_size>5*1024*1024:raise ValueError("Prévia inválida.")
+    return path

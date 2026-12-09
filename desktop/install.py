@@ -12,8 +12,8 @@ def prepare(server,index,panel):
     for text,anchor in [(server,imports),(server,get_anchor),(server,post_anchor),(index,html_anchor), (index,"</body>")]:
         if text.count(anchor)!=1:raise ValueError("Native version not recognized; no changes.")
     if "unified-import" in server or "open-unified" in index:raise ValueError("Already integrated.")
-    server=server.replace(imports,imports+"\nfrom unified_bridge import ingest as unified_ingest, inventory as unified_inventory",1)
-    server=server.replace(get_anchor,"   if path=='/unified-panel.js':self.file(UI/'unified-panel.js');return\n   if path=='/api/unified-jobs':self.js(unified_inventory(STORE/'unified-jobs'));return\n"+get_anchor,1)
+    server=server.replace(imports,imports+"\nfrom unified_bridge import ingest as unified_ingest, inventory as unified_inventory, reference_catalog, reference_preview",1)
+    server=server.replace(get_anchor,"   if path=='/unified-panel.js':self.file(UI/'unified-panel.js');return\n   if path=='/api/unified-jobs':self.js(unified_inventory(STORE/'unified-jobs'));return\n   if path=='/api/unified-references':self.js(reference_catalog(ROOT));return\n   if path.startswith('/unified-preview/'):self.file(reference_preview(ROOT,path[17:]));return\n"+get_anchor,1)
     server=server.replace(post_anchor,"   if self.path=='/api/unified-import':\n    if not 0<n<=1500000:raise ValueError('Limite de trabalho')\n    raw=self.rfile.read(n)\n    if len(raw)!=n:raise ValueError('Trabalho incompleto')\n    self.js(unified_ingest(raw,STORE/'unified-jobs',NODE,ROOT/'unified-web'));return\n"+post_anchor,1)
     index=index.replace(html_anchor,'<button id="open-unified">Estúdio integrado</button>'+html_anchor,1).replace("</body>",panel+'<script src="/unified-panel.js" defer></script></body>',1)
     ast.parse(server)

@@ -1,6 +1,6 @@
 import json, tempfile, unittest, shutil
 from pathlib import Path
-from bridge import ingest, inventory, render_command
+from bridge import ingest, inventory, render_command, reference_catalog, reference_preview
 from install import prepare
 ROOT=Path(__file__).resolve().parents[1]
 class BridgeTests(unittest.TestCase):
@@ -9,6 +9,16 @@ class BridgeTests(unittest.TestCase):
   s,h=prepare(source,'<button id="toggle-library"></button></body>','<dialog></dialog>')
   self.assertIn("unified_ingest",s);self.assertIn("open-unified",h)
   with self.assertRaises(ValueError):prepare(s,h,"")
+ def test_reference_library(self):
+  with tempfile.TemporaryDirectory() as temp:
+   d=Path(temp);c=d/"catalog";c.mkdir();(c/"previews").mkdir();key="a"*24
+   (d/"unified-library.json").write_text(json.dumps({"catalog_directory":str(c)}))
+   (c/"catalog.json").write_text(json.dumps({"assets":[{"id":key,"path":"Test.mp4","kind":"video","preview":"previews/"+key+".jpg","rights":"approved"}]}))
+   (c/"previews"/(key+".jpg")).write_bytes(b"fixture")
+   self.assertEqual(reference_catalog(d)[0]["use"],"reference_only")
+   self.assertEqual(reference_catalog(d)[0]["rights"],"unverified")
+   self.assertEqual(reference_preview(d,key).name,key+".jpg")
+   with self.assertRaises(ValueError):reference_preview(d,"../secret")
  def test_ingest(self):
   if not shutil.which("node"):self.skipTest("Node missing")
   import subprocess
