@@ -1,0 +1,7 @@
+// Stage blocking and transitions are evaluated from the same timeline as audio.
+export const BLOCKING={static:"Posições fixas",approach:"Aproximar personagens",cross:"Atravessar o cenário",enter:"Entrar em cena",leave:"Sair de cena"};
+export const INTERACTION={normal:"Atuação individual",dialogue:"Diálogo frente a frente",react:"Reação do ouvinte",greet:"Cumprimento"};
+export const TRANSITIONS={cut:"Corte direto",fade:"Escurecer e revelar",flash:"Flash de luz",wipe:"Cortina lateral"};
+const smooth=t=>{const u=Math.max(0,Math.min(1,t));return u*u*(3-2*u)};
+export function staging(s,a,t){const x=a?515:205,sign=a?-1:1,k=smooth(t/s.seconds),active=s.speaker===a;let pos=x,y=605;if(s.blocking==="approach")pos+=sign*72*k;else if(s.blocking==="cross"&&active)pos=x+sign*235*k;else if(s.blocking==="enter"&&active)pos=x-sign*390*(1-k);else if(s.blocking==="leave"&&active)pos=x-sign*390*k;if(s.interaction==="dialogue")pos+=sign*24;const reaction=!active&&["react","greet"].includes(s.interaction);const motion=s.interaction==="greet"?"wave":active?(s.motion||"talk"):"talk";return {x:pos,y,active,reaction,motion,action:active?s.action:reaction?"surprise":"calm",side:sign}}
+export function transition(g,s,t,i){if(!i||!s.transition||s.transition==="cut")return;const progress=smooth(t/Math.min(.65,s.seconds/3));if(progress>=1)return;g.save();if(s.transition==="wipe"){g.fillStyle="#152033";g.fillRect(720*progress,0,720*(1-progress),1280)}else{g.fillStyle=s.transition==="flash"?"#fff5e8":"#10151e";g.globalAlpha=1-progress;g.fillRect(0,0,720,1280)}g.restore()}
