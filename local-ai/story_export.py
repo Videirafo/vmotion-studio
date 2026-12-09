@@ -8,7 +8,7 @@ def convert(src,out):
     src=src.resolve(strict=True);out=out.absolute()
     if src.suffix.lower()!=".webm" or not 0<src.stat().st_size<=100*1024*1024 or out.suffix.lower()!=".mp4" or out.exists() or out.is_symlink() or not out.parent.is_dir():raise ValueError("New MP4 and bounded WebM required")
     meta=probe(src);v=[s for s in meta["streams"] if s["codec_type"]=="video"];a=[s for s in meta["streams"] if s["codec_type"]=="audio"]
-    if len(v)!=1 or len(a)>1 or (v[0]["width"],v[0]["height"]) not in ((720,1280),(1080,1920)) or v[0]["codec_name"] not in ("vp8","vp9","av1") or any(x["codec_type"] not in ("video","audio") for x in meta["streams"]) or "webm" not in meta["format"]["format_name"]:raise ValueError("Expected vertical HD/Full HD WebM and at most one audio stream")
+    if len(v)!=1 or len(a)>1 or (v[0]["width"],v[0]["height"]) not in ((720,1280),(1080,1920),(720,720)) or v[0]["codec_name"] not in ("vp8","vp9","av1") or any(x["codec_type"] not in ("video","audio") for x in meta["streams"]) or "webm" not in meta["format"]["format_name"]:raise ValueError("Expected vertical HD/Full HD or square 720 WebM and at most one audio stream")
     declared=meta["format"].get("duration")
     if declared is not None and (not math.isfinite(float(declared)) or not 0<float(declared)<=60.5):raise ValueError("Recording exceeds duration limit")
     with tempfile.TemporaryDirectory(dir=out.parent) as d:

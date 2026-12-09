@@ -55,3 +55,6 @@ New mobile-friendly creator with three distinct modes: immediate native procedur
 
 ## V11 — Diorama Studio
 Original Three.js miniature scenes inspired by sloemo01/diorama (MIT, v5.7.0 methodology). Six themes, three looks, two jointed actors, deterministic pose evaluator, camera orbit, bounded prompt parsing, PNG and silent square WebM export, named browser projects. See [DIORAMA.md](DIORAMA.md) for verified scope, source attribution and remaining contact, rendering and integration gaps. No new dependencies, external models or paid APIs.
+
+## V12–V20 — Diorama Production
+Expanded the existing studio to ten worlds, four actor profiles, static GLB geometry and reviewed local source metadata, two neural dialogue turns, a three-cut camera, local personal-art plane, static Blender snapshot, square MP4 conversion and grouped editor controls. See [specification and acceptance evidence](DIORAMA-PRODUCTION-SPEC.md). This is a bounded implementation across nine planned cycles, not a claim of full physical simulation, generative 3D, animated Blender export or complete cross-editor unification. No additional paid dependencies.
