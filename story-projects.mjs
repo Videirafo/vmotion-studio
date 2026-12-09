@@ -1,6 +1,6 @@
 // Private local story snapshots. No network or server storage.
-import {validate,cues} from "./story.mjs?v=audit8";
-import {validAvatar} from "./puppet.mjs?v=identity3";
+import {validate,cues} from "./story.mjs?v=identity9";
+import {validAvatar} from "./puppet.mjs?v=identity9";
 const MAX=14*1024*1024,ID=/^[a-f0-9-]{36}$/;
 function check(ok,message){if(!ok)throw Error(message)}
 const hash=async b=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",b)),x=>x.toString(16).padStart(2,"0")).join("");
@@ -14,13 +14,13 @@ export function pcm(b){
 }
 export async function pack(plan,audio,mouth,assets=[]){
  const p=structuredClone(validate(plan));const clips=[];for(let i=0;i<p.scenes.length;i++){const b=audio[i];if(!b){clips.push(null);continue}check(b.duration<=p.scenes[i].seconds+.025,"Áudio excede cena.");const raw=pcm(b),v=mouth[i]||[];cues({mouthCues:v},b.duration);clips.push({wav:to64(raw),sha256:await hash(raw),mouth:v})}
- const ids=new Set(p.characters.map(c=>c.avatarId).filter(Boolean));const selected=assets.filter(a=>ids.has(a.id)&&a.kind==="full-character"&&a.rig&&validAvatar(a));check(selected.length===ids.size,"Arte pessoal ausente. Reimporte antes de salvar.");
+ const ids=new Set(p.characters.map(c=>c.avatarId).filter(Boolean));const selected=assets.filter(a=>ids.has(a.id)&&a.kind==="full-character"&&validAvatar(a));check(selected.length===ids.size,"Arte pessoal ausente. Reimporte antes de salvar.");
  const result={schema:1,kind:"vmotion-story-package",plan:p,clips,assets:structuredClone(selected)};check(JSON.stringify(result).length<=MAX,"Projeto acima do limite.");return result
 }
 export async function unpack(data,ctx){
  check(data&&data.schema===1&&data.kind==="vmotion-story-package"&&JSON.stringify(data).length<=MAX,"Pacote inválido.");const p=validate(data.plan);
  check(Array.isArray(data.clips)&&data.clips.length===p.scenes.length&&Array.isArray(data.assets)&&data.assets.length<=2,"Pacote incompleto.");
- const ids=new Set(p.characters.map(c=>c.avatarId).filter(Boolean));check(data.assets.length===ids.size&&new Set(data.assets.map(a=>a.id)).size===ids.size&&data.assets.every(a=>validAvatar(a)&&a.kind==="full-character"&&a.rig&&ids.has(a.id)),"Arte pessoal inválida.");
+ const ids=new Set(p.characters.map(c=>c.avatarId).filter(Boolean));check(data.assets.length===ids.size&&new Set(data.assets.map(a=>a.id)).size===ids.size&&data.assets.every(a=>validAvatar(a)&&a.kind==="full-character"&&ids.has(a.id)),"Arte pessoal inválida.");
  const audio=[],mouth=[];for(const [i,c] of data.clips.entries()){if(c===null){audio.push(null);mouth.push(null);continue}const b=from64(c.wav);check(await hash(b)===c.sha256,"Hash de áudio inválido.");const v=new DataView(b);check(b.byteLength>=44&&v.getUint32(0)===0x52494646&&v.getUint32(8)===0x57415645&&v.getUint16(20,true)===1&&v.getUint16(22,true)===1&&v.getUint32(24,true)===24000&&v.getUint16(34,true)===16&&v.getUint32(40,true)===b.byteLength-44,"WAV inválido.");check((b.byteLength-44)/48000<=p.scenes[i].seconds+.025,"Áudio excede cena.");const decoded=await ctx.decodeAudioData(b);audio.push(decoded);mouth.push(cues({mouthCues:c.mouth},decoded.duration))}return {plan:structuredClone(p),audio,mouth,assets:structuredClone(data.assets)}
 }
 function db(){return new Promise((resolve,reject)=>{const r=indexedDB.open("vmotion-story-projects",1);r.onupgradeneeded=()=>{r.result.createObjectStore("stories",{keyPath:"id"});r.result.createObjectStore("catalog",{keyPath:"id"})};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}

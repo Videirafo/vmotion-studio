@@ -16,4 +16,5 @@ jobs:
       - run: python tools/audit.py
       - run: node test-story.mjs
       - run: node test-story-projects.mjs
+      - run: node test-character-library.mjs
       - run: python -B -m unittest discover -s local-ai -p 'test_*.py'

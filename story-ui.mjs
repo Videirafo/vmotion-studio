@@ -1,10 +1,10 @@
-import {example,validate,locate,cues,render,srt,approximateCues,effectBuffer,VOICES,voiceFor} from "./story.mjs?v=direct7";
+import {example,validate,locate,cues,render,srt,approximateCues,effectBuffer,VOICES,voiceFor} from "./story.mjs?v=identity9";
 import {WORLD_NAMES,STYLES,CAMERAS,ATMOS,AMBIENCE,ambientType,ambientBuffer} from "./story-worlds.mjs?v=direct7";
 import {characterChoices,sceneChoices,defaultCast,scoreBuffer} from "./story-performance.mjs?v=direct7";
 import {BLOCKING,INTERACTION,TRANSITIONS} from "./story-direction.mjs?v=direct7";
 import {synthesize,getClip,putClip} from "./story-voice-client.mjs?v=direct7";
-import {pack,unpack,loadStory,saveStory} from "./story-projects.mjs?v=audit8";
-import {avatars,loadPuppet} from "./puppet.mjs?v=identity3";
+import {pack,unpack,loadStory,saveStory} from "./story-projects.mjs?v=identity9";
+import {avatars,loadPuppet} from "./puppet.mjs?v=identity9";
 const $=id=>document.getElementById(id),canvas=$("screenStory"),g=canvas.getContext("2d");
 let projectId=null,embeddedAssets=[];
 const demoBuffers=new WeakSet();let audition=null;
@@ -14,9 +14,9 @@ for(const [id,values] of Object.entries({world:WORLD_NAMES,blocking:BLOCKING,int
 for(const [k,v] of Object.entries({skin:"Pele",hair:"Cabelo",shirt:"Roupa",pants:"Calça"})){const l=document.createElement("label");l.textContent=v;const i=document.createElement("input");i.type="color";i.id=k;i.oninput=()=>{plan.characters[+$("cast").value][k]=i.value;draw()};l.append(i);$("colors").append(l)}
 function draw(){render(g,plan,t,mouth,puppets);const current=locate(plan,t).i;for(const [i,b] of [...$("scenes").children].entries())b.classList.toggle("playing-scene",i===current);$("time").value=t;$("clock").textContent=t.toFixed(2)+" / "+total()+" s"}
 function stop(){if(audition){try{audition.stop()}catch{}audition.disconnect();audition=null}playing=false;cancelAnimationFrame(raf);for(const s of sources){try{s.stop()}catch{}s.disconnect()}sources=[];for(const node of [voiceGain,fxGain,ambGain,musicGain])node?.disconnect();voiceGain=fxGain=ambGain=musicGain=null}
-for(const a of avatars().filter(a=>a.kind==="full-character"&&a.rig))$("avatar").add(new Option(a.name,a.id));
+for(const a of avatars().filter(a=>a.kind==="full-character"))$("avatar").add(new Option(a.name+(!a.rig&&!a.sprite?" · arte estática":""),a.id));
 function availableAssets(){return [...embeddedAssets,...avatars().filter(a=>!embeddedAssets.some(b=>a.id===b.id))]}
-async function loadCast(){for(const o of [...$("avatar").options])if(o.value&&!availableAssets().some(a=>a.id===o.value))o.remove();for(const a of availableAssets().filter(a=>a.kind==="full-character"&&a.rig))if(![...$("avatar").options].some(o=>o.value===a.id))$("avatar").add(new Option(a.name,a.id));const rev=++avatarRev;puppets=[];draw();const result=await Promise.all(plan.characters.map(async c=>{const a=availableAssets().find(a=>a.id===c.avatarId&&a.kind==="full-character"&&a.rig);try{return a?await loadPuppet(a):null}catch{return null}}));if(rev===avatarRev){puppets=result;draw()}}
+async function loadCast(){for(const o of [...$("avatar").options])if(o.value&&!availableAssets().some(a=>a.id===o.value))o.remove();for(const a of availableAssets().filter(a=>a.kind==="full-character"))if(![...$("avatar").options].some(o=>o.value===a.id))$("avatar").add(new Option(a.name,a.id));const rev=++avatarRev;puppets=[];draw();const result=await Promise.all(plan.characters.map(async c=>{const a=availableAssets().find(a=>a.id===c.avatarId&&a.kind==="full-character");try{return a?await loadPuppet(a):null}catch{return null}}));if(rev===avatarRev){puppets=result;draw()}}
 $("avatar").onchange=()=>{stop();plan.characters[+$("cast").value].avatarId=$("avatar").value;loadCast()};
 for(const [id,name] of Object.entries(VOICES))$("castVoice").add(new Option(name,id));
 for(const [id,options] of Object.entries({...characterChoices,...sceneChoices}))for(const [k,v] of Object.entries(options))$(id).add(new Option(v,k));
@@ -72,5 +72,6 @@ $("saveProject").onclick=()=>projectTask(async()=>{projectId=await saveStory(pro
 $("saveCopy").onclick=()=>projectTask(async()=>{projectId=await saveStory(null,await snapshot());history.replaceState(null,"","?project="+encodeURIComponent(projectId));msg("Cópia do projeto salva.")});
 $("backupProject").onclick=()=>projectTask(async()=>{const data=await snapshot();download(new Blob([JSON.stringify(data)],{type:"application/json"}),"vmotion-projeto-completo.json");msg("Backup completo exportado. Contém as artes e locuções da história.")});
 $("openProject").onchange=()=>projectTask(async()=>{const f=$("openProject").files[0];if(!f||f.size>14*1024*1024)throw Error("Pacote acima de 14 MB.");await openPackage(JSON.parse(await f.text()));history.replaceState(null,"",location.pathname);msg("Projeto completo aberto.")});
+const chosen=new URLSearchParams(location.search).get("avatar");const chosenArt=avatars().find(a=>a.id===chosen&&a.kind==="full-character");if(chosenArt&&!new URLSearchParams(location.search).has("project")){plan.characters[0].avatarId=chosenArt.id;plan.characters[0].name=chosenArt.name.slice(0,30)}
 form();loadCast();
 const requested=new URLSearchParams(location.search).get("project");if(requested)projectTask(async()=>{const data=await loadStory(requested);if(!data)throw Error("Projeto não encontrado neste dispositivo.");await openPackage(data,requested);msg("Projeto completo recuperado.")});

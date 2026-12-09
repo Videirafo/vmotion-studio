@@ -9,3 +9,6 @@ node_modules/
 *.webm
 *.mp4
 vmotion-projeto-completo*.json
+
+vmotion-personagem-privado*.json
+*-personagem-privado.json

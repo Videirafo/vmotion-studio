@@ -1,3 +1,4 @@
+import {frameAt} from "./character-library.mjs?v=identity9";
 // Original image-based illustration and manual two-arm rig. No network or model calls.
 export function fit(w,h,maxW,maxH){const scale=Math.min(maxW/w,maxH/h);return {w:w*scale,h:h*scale}}
 export function sourceCanvas(image,max=560){const d=fit(image.naturalWidth||image.width,image.naturalHeight||image.height,max,max),c=document.createElement("canvas");c.width=Math.max(1,Math.round(d.w));c.height=Math.max(1,Math.round(d.h));c.getContext("2d").drawImage(image,0,0,c.width,c.height);return c}
@@ -39,7 +40,7 @@ export function makeRig(image,rig){
  return {layers,pts,w,h}
 }
 export function drawFull(g,p,x,y,size,t,action="idle",intensity=1){
- const image=p.images.full,rig=p.prepared;const d=fit(image.naturalWidth,image.naturalHeight,290,350);
+ const image=p.images.full,rig=p.prepared,sprite=p.spritePrepared;if(sprite&&action===sprite.action){const d=fit(sprite.w,sprite.h,290,350),frame=frameAt(t,sprite.frames,sprite.fps);g.save();g.translate(x,y);g.scale(size,size);g.drawImage(sprite.image,frame*sprite.w,0,sprite.w,sprite.h,-d.w/2,-155,d.w,d.h);g.restore();return}const d=fit(image.naturalWidth,image.naturalHeight,290,350);
  g.save();g.translate(x,y);g.scale(size,size);g.translate(-d.w/2,-155);
  if(!rig){g.drawImage(image,0,0,d.w,d.h);g.restore();return}
  g.scale(d.w/rig.w,d.h/rig.h);
