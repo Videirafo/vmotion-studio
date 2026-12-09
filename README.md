@@ -67,3 +67,6 @@ Weighted limb skinning, mouth morph targets, Compute Lab alignment import, Full 
 
 ## Articulated import and Compute Lab research
 Local GLTF/GLB character preview, skin/morph/animation inspection, original Compute Lab rig example and a private Kaggle CUDA research notebook. See [ARTICULATED-IMPORT.md](ARTICULATED-IMPORT.md) for evidence, import restrictions, and remaining neural/identity/timeline gates.
+
+## Desktop workspace convergence
+Reversible native workspace bridge, embedded web editors, canonical private Full HD job inbox and optional manual local render, plus synthetic private Kaggle probe preparation. See [DESKTOP-CONVERGENCE.md](DESKTOP-CONVERGENCE.md). This is a migration step; the full common editable timeline and neural character pipeline remain pending.
