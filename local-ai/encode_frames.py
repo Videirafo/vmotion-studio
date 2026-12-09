@@ -9,7 +9,7 @@ def encode(root,out,audio=None):
     manifest=root/"frames.json"
     require(manifest.is_file() and not manifest.is_symlink() and manifest.stat().st_size<=40000,"Invalid receipt")
     j=json.loads(manifest.read_text());fps=j.get("fps");n=j.get("frames");w=j.get("width");h=j.get("height")
-    require(j.get("schema")==1 and type(fps) is int and fps in (12,24,30) and type(n) is int and 0<n<=12*fps and (w,h) in ((720,720),(720,1280)) and type(j.get("audioRequired")) is bool and j.get("firstFrameReplay") is True,"Invalid manifest")
+    require(j.get("schema")==1 and type(fps) is int and fps in (12,24,30) and type(n) is int and 0<n<=12*fps and (w,h) in ((720,720),(720,1280),(1080,1080),(1080,1920)) and type(j.get("audioRequired")) is bool and j.get("firstFrameReplay") is True,"Invalid manifest")
     require(isinstance(j.get("hashes"),list) and len(j["hashes"])==n and all(isinstance(x,str) and re.fullmatch("[a-f0-9]{64}",x) for x in j["hashes"]),"Hashes required")
     require(out.suffix.lower()==".mp4" and not out.exists() and not out.is_symlink() and out.parent.is_dir(),"New MP4 required")
     require(not j["audioRequired"] or audio is not None,"Full timeline WAV required")

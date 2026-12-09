@@ -1,12 +1,13 @@
 import * as T from "./3d/three.module.js";
 import {DEFAULT,WORLDS,LOOKS,ACTIONS,OBJECTS,PROFILES,CAMERAS,VOICES,dialogueAt,validate,fromPrompt,audit,quantize} from "./diorama-core.mjs?v=production21";
-import {makeDiorama} from "./diorama-scene.mjs?v=production21";
+import {makeDiorama} from "./diorama-scene.mjs?v=production30";
 import {listModels,getModel,saveModel} from "./diorama-assets.mjs?v=production21";
 import {avatars,imageOf} from "./puppet.mjs?v=identity9";
-import {createDialogue} from "./diorama-voice.mjs?v=production21";
-import {compileJob} from "./production-job.mjs";
+import {createDialogue} from "./diorama-voice.mjs?v=production30";
+import {compileJob,compileFullJob} from "./production-job.mjs?v=production30";
+import {soundtrack,cuesFor} from "./production-audio.mjs";
 import {importComputeMotion} from "./compute-motion.mjs";
-import {snapshot} from "./diorama-snapshot.mjs?v=production21";
+import {snapshot} from "./diorama-snapshot.mjs?v=production30";
 import {saveProject,requestedProject} from "./projects.mjs?v=diorama11";
 const $=id=>document.getElementById(id),status=s=>$("status").textContent=s;
 const previous=requestedProject("diorama");let p={...DEFAULT},id=null;
@@ -46,4 +47,5 @@ $("snapshot").onclick=()=>{try{if(!stage||p.modelId&&!model)throw Error("Cena ou
 $("computeMotion").onchange=()=>task(async()=>{const f=$("computeMotion").files[0];if(!f||f.size>2*1024*1024)throw Error("Arquivo de até 2 MB.");p=validate({...p,motionKeys:importComputeMotion(JSON.parse(await f.text()))});draw();status("Movimento sintético importado: aproximação do gesto direito, não retargeting completo.")});
 $("clearMotion").onclick=()=>{p=validate({...p,motionKeys:[]});draw();status("Movimento removido.")};
 $("offlineJob").onclick=()=>{try{download(new Blob([JSON.stringify(compileJob("diorama",p))],{type:"application/json"}),"vmotion-production.json");status("Trabalho offline exportado.")}catch(e){status(e.message)}};
+$("fullOfflineJob").onclick=()=>task(async()=>{compileJob("diorama",p);if(!await audio.prepare(p,false))throw Error("Gere as vozes antes de exportar.");const parts=audio.parts(p);const track=audio.has()?await soundtrack(parts):null;const j=compileFullJob("diorama",p,24,parts.map(s=>cuesFor(s.buffer,null)),track);download(new Blob([JSON.stringify(j)],{type:"application/json"}),"vmotion-production-fullhd.json");status("Trabalho quadrado 1080 com áudio exportado.")});
 form();audio.reset(p);try{renderer=new T.WebGLRenderer({antialias:true,alpha:false,preserveDrawingBuffer:true});renderer.setPixelRatio(1);renderer.outputColorSpace=T.SRGBColorSpace;rebuild();status("Recuperando recursos locais…");task(async()=>{await modelOptions();await refreshAssets();if(!p.modelId||model)if(!p.avatarId||art)status("Motor 3D pronto. Escolha uma cena.")});raf=requestAnimationFrame(frame)}catch(e){status("WebGL indisponível neste navegador. Tente outro dispositivo. "+e.message);for(const k of ["play","video","png"])$(k).disabled=true}

@@ -1,0 +1,13 @@
+import {pcm} from "./story-projects.mjs?v=identity9";
+import {effectBuffer,approximateCues} from "./story.mjs?v=identity9";
+import {ambientType,ambientBuffer} from "./story-worlds.mjs?v=direct7";
+import {scoreBuffer} from "./story-performance.mjs?v=direct7";
+export async function soundtrack(parts,settings={}){
+ const duration=parts.reduce((n,s)=>n+s.seconds,0),ctx=new OfflineAudioContext(1,Math.round(duration*24000),24000);let at=0;
+ function add(buffer,level,start,limit){if(!buffer)return;const src=ctx.createBufferSource(),gain=ctx.createGain();src.buffer=buffer;gain.gain.value=level;src.connect(gain);gain.connect(ctx.destination);src.start(start,0,Math.min(buffer.duration,limit))}
+ for(const s of parts){if(s.text?.trim()&&!s.buffer)throw Error("Gere a locução da cena antes de exportar.");add(s.buffer,settings.voice??.9,at,s.seconds);if(s.effect&&s.effect!=="none")add(effectBuffer(ctx,s.effect),settings.fx??.35,at,s.seconds);const a=ambientType(s);if(a!=="none")add(ambientBuffer(ctx,a,s.seconds),settings.amb??.35,at,s.seconds);if(s.music&&s.music!=="none")add(scoreBuffer(ctx,s.music,s.seconds),(settings.music??.45)*(s.buffer?.duration>0?.35:1),at,s.seconds);at+=s.seconds}
+ const b=await ctx.startRendering(),raw=pcm(b);let text="";const bytes=new Uint8Array(raw);for(let i=0;i<bytes.length;i+=8192)text+=String.fromCharCode(...bytes.subarray(i,i+8192));const sha256=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",raw)),v=>v.toString(16).padStart(2,"0")).join("");return {wav:btoa(text),sha256}
+}
+export const cuesFor=(buffer,mouth)=>mouth?.length?mouth:buffer?approximateCues(buffer):[];
+// Import the existing Compute Lab timed visemes. Bind to the exact supplied WAV before use.
+export async function computeVisemes(j,raw,duration){const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",raw)),v=>v.toString(16).padStart(2,"0")).join("");if(j?.audio_sha256!==hash||!["mfa_phone_tier","manual_phone_timing","synthetic_fixture"].includes(j.method)||!Number.isInteger(j.fps)||j.fps<1||j.fps>60||!Number.isInteger(j.frames)||j.frames<1||Math.abs(j.frames/j.fps-duration)>1/j.fps+.02||!Array.isArray(j.visemes)||j.visemes.length>1000)throw Error("Alinhamento incompatível com WAV.");const map={closed:"X",A:"D",E:"C",O:"E",U:"F",M:"A",F:"G"};let last=0;const result=j.visemes.map(c=>{if(!Number.isInteger(c.start)||!Number.isInteger(c.end)||c.start!==last||c.end<=c.start||c.end>j.frames||!Object.hasOwn(map,c.value))throw Error("Visemas inválidos.");last=c.end;return {start:c.start/j.fps,end:Math.min(duration,c.end/j.fps),value:map[c.value]}}).filter(c=>c.end>c.start);if(last!==j.frames)throw Error("Faixa incompleta.");return result}

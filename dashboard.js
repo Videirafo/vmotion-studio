@@ -19,7 +19,7 @@ const tools=[
 ["creator","Criador de identidade","assets","ferramentas/character-creator.html","Configure cores, roupas, acessórios e perfil do avatar.","Perfil JSON","I"],
 ["audio","Laboratório de áudio","audio","audio.html","Analise e escute áudio local; teste efeitos originais.","Web Audio local","♪"],
 ["review","Revisão de qualidade","production","ferramentas/creative-studio.html","Abra MP4, timeline e relatório de auditoria, confira hash.","Revisão local","Q"],
-["frames","Produção por quadros","production","offline-render.html","Contrato compartilhado e render offline de Histórias e Diorama.","PNG · MP4 local","F"],
+["frames","Produção por quadros","production","offline-render.html","Timeline de revisão e render offline com locução incorporada.","Full HD · MP4 local","F"],
 ["render","Central de renderização","production","render.html","Veja motores disponíveis, exportação MP4, Blender e lotes.","Produção local","R"]];
 let selected="all",query="",favorites=[];try{favorites=JSON.parse(localStorage.getItem("vmotion-public-favorites")||"[]");if(!Array.isArray(favorites))favorites=[]}catch{}
 const $=id=>document.getElementById(id);

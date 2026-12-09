@@ -61,3 +61,6 @@ Expanded the existing studio to ten worlds, four actor profiles, static GLB geom
 
 ## V21 — Unified offline production
 Histórias and Diorama now export a shared bounded production job, with exact-frame preview and a local isolated Chrome + FFmpeg runner. Diorama adds procedural facial articulation and synthetic Compute Lab gesture import. See [OFFLINE-PRODUCTION.md](OFFLINE-PRODUCTION.md) for operation, evidence and limits. No neural 3D model was executed; the existing Compute Lab procedural glTF generator was exercised separately.
+
+## Production V24–V30
+Weighted limb skinning, mouth morph targets, Compute Lab alignment import, Full HD offline audio jobs, private route adapter and shared scene review timeline. See [scope, acceptance and commands](PRODUCTION-V30.md). Neural personal 3D and full unified editing remain pending.
