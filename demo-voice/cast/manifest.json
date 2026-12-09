@@ -1,0 +1,50 @@
+{
+  "pf_dora-1.mp3": {
+    "seconds": 2.952,
+    "sha256": "c45674b015e1b1bc4e4669a6afbf1276de9c373cdc70cb3856a8b2db26cc15c9"
+  },
+  "pf_dora-2.mp3": {
+    "seconds": 3.456,
+    "sha256": "21edcec7da8e3e7f4af9e5ba09f54839db5af2c638c3da194adf7325efc2eeda"
+  },
+  "pf_dora-3.mp3": {
+    "seconds": 3.096,
+    "sha256": "ad72e34f1a41d3ebb77902860c9d95956a4e1268c2ca805602f416ba72783a12"
+  },
+  "pf_dora-4.mp3": {
+    "seconds": 2.112,
+    "sha256": "866c07a539c005b8c0131b1b78da524b98617fcffee7decf7108046ea6219f8a"
+  },
+  "pm_alex-1.mp3": {
+    "seconds": 3.0,
+    "sha256": "bd159eb87cb0ffe788f5641f3104e90b7b7a0e05819b27c408ea752cf2f78c59"
+  },
+  "pm_alex-2.mp3": {
+    "seconds": 3.624,
+    "sha256": "5544959d99cd60240cec5fcff5774589dac71cfd7776b4251843f680740e977c"
+  },
+  "pm_alex-3.mp3": {
+    "seconds": 3.264,
+    "sha256": "a0baca488fd25ff6bef3efc55001282b2b23b700ba5eace9cb92bf33a3019b92"
+  },
+  "pm_alex-4.mp3": {
+    "seconds": 2.16,
+    "sha256": "2fc1aa7fdf717ec3656292250a658c6e321501378637e800da1bca86176cd1e7"
+  },
+  "pm_santa-1.mp3": {
+    "seconds": 3.096,
+    "sha256": "beb752666860edb99030d9429f5c91e20c5e01b76bf26a0ff7dd4167b08bdd66"
+  },
+  "pm_santa-2.mp3": {
+    "seconds": 3.624,
+    "sha256": "c8155a6352ada31f96f4b27a5a31f39b92d9ec4967d39bca9bc24c3ec63fead2"
+  },
+  "pm_santa-3.mp3": {
+    "seconds": 3.192,
+    "sha256": "49b5bd8b610433c413bd528f01f27252e8316a37e4f133bccec48640f95bc388"
+  },
+  "pm_santa-4.mp3": {
+    "seconds": 2.184,
+    "sha256": "10e6856bb21e821be479fbdf0edbc9c3e9ba8ca896552dd99ac2417d9b8f2ea4"
+  }
+}
