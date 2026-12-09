@@ -31,3 +31,14 @@ O banco local suporta Alex (`pm_alex`), Dora (`pf_dora`) e Santa (`pm_santa`). A
 
 ### V8 Full HD delivery
 The story editor can record HD 720x1280 or native-canvas Full HD 1080x1920. `python local-ai/story_export.py input.webm output.mp4` accepts either, verifies video/audio streams and emits a SHA-256 receipt, using H.264 CRF 20 and AAC 128k. The conversion is a local CLI, not a public API. Do not publish private footage automatically. Review duration, pronunciation, continuity and artistic quality.
+
+## V10 — Prompt & Reference Studio
+The public page ia.html offers an immediately usable deterministic Portuguese prompt-to-profile compiler and native 2D animated preview, plus separate neural text-to-image and image-to-image modes. The parser only maps supported attributes; it is not an LLM, identity extractor or neural image generator. Saved native characters open in a new named story without overwriting earlier projects. A photo and an existing approved artwork can be retrieved from the local library, then reviewed side by side.
+
+For actual neural image inference, install and review ComfyUI and a compatible local SD1.x/SDXL checkpoint on a suitably equipped computer. Start ComfyUI privately on 127.0.0.1:8188. In a local clone of this repository run:
+
+    python local-ai/character_server.py REVIEWED_CHECKPOINT.safetensors --reviewed-local-checkpoint
+
+Open http://127.0.0.1:8766/ia.html on the same machine. The server binds to loopback only, checks Host, Origin and a per-session random token, allows one generation at a time, accepts only bounded validated job JSON, and forwards a fixed graph to local ComfyUI. It serves tracked public assets only, not arbitrary filesystem paths. No public backend, cloud credentials, API fee or automatic model installation. ComfyUI can retain input/output files in its own directories; remove those privately if necessary. The gateway is not a sandbox or a multi-user server. Do not expose or tunnel it publicly.
+
+Schema 2 supports character-txt2img (prompt, no reference, 512x768 latent) and character-img2img (reference, prompt and preservation traits). Schema 1 remains supported. Alternatively export job JSON and invoke comfy_character.py as documented above. The reference workflow is basic img2img, not a dedicated identity adapter/outpainting model; fidelity must be reviewed. The public Pages cannot perform this inference by itself. On the reviewed VPS, no GPU or running ComfyUI was found; real model inference is not validated. Protocol tests use synthetic fixtures. The browser 2D flow was tested at 320px with prompt, movement, exported text and reference jobs, and saved story recovery.

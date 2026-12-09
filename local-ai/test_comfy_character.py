@@ -31,9 +31,13 @@ class Handler(BaseHTTPRequestHandler):
             self.respond({"name":name,"subfolder":"","type":"input"})
         elif self.path=="/prompt":
             graph=json.loads(raw)["prompt"]
-            assert graph["6"]["inputs"]["denoise"]==.45
-            assert "black jacket" in graph["4"]["inputs"]["text"]
-            assert graph["2"]["inputs"]["image"].startswith("vmotion-")
+            if graph["3"]["class_type"]=="EmptyLatentImage":
+                assert graph["6"]["inputs"]["denoise"]==1.0 and "2" not in graph
+                assert "blue jacket" in graph["4"]["inputs"]["text"]
+            else:
+                assert graph["6"]["inputs"]["denoise"]==.45
+                assert "black jacket" in graph["4"]["inputs"]["text"]
+                assert graph["2"]["inputs"]["image"].startswith("vmotion-")
             self.respond({"prompt_id":"test-job","node_errors":{}})
         else:self.send_error(404)
 class Tests(unittest.TestCase):
@@ -56,6 +60,20 @@ class Tests(unittest.TestCase):
                 with self.assertRaises(ValueError):engine.run(src,"test.safetensors",p/"out.png")
             finally:
                 engine.BASE=old;server.shutdown();server.server_close();thread.join()
+    def test_text_mode_protocol(self):
+        j=dict(job(),schema=2,kind="character-txt2img",prompt="Woman in blue jacket",composition="full",reference=None)
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d);src=p/"job.json";src.write_text(json.dumps(j))
+            self.assertIsNone(engine.parse_job(src)[1])
+            self.assertEqual(engine.graph(j,"test.safetensors",None)["3"]["class_type"],"EmptyLatentImage")
+            server=HTTPServer(("127.0.0.1",0),Handler);thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+            old=engine.BASE;engine.BASE="http://127.0.0.1:"+str(server.server_port)
+            try:
+                r=engine.run(src,"test.safetensors",p/"out.png",timeout=4)
+                self.assertIsNone(r["reference_sha256"]);self.assertEqual((p/"out.png").read_bytes(),PNG)
+            finally:engine.BASE=old;server.shutdown();server.server_close();thread.join()
+            j["prompt"]="";src.write_text(json.dumps(j))
+            with self.assertRaises(ValueError):engine.parse_job(src)
     def test_invalid_image(self):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d)/"job.json";j=job();j["reference"]="data:image/png;base64,YWJj";p.write_text(json.dumps(j))

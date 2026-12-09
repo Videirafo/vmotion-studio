@@ -1,4 +1,4 @@
-"""Local ComfyUI image-to-image adapter. No cloud, no custom/API nodes, no installs."""
+"""Local ComfyUI text-to-image and image-to-image adapter. No cloud, no custom/API nodes, no installs."""
 import argparse
 import base64
 import hashlib
@@ -23,11 +23,17 @@ def require(ok,msg):
 def parse_job(path):
     require(path.stat().st_size<=900000,"Job too large")
     j=json.loads(path.read_text(encoding="utf-8"))
-    require(isinstance(j,dict) and set(j)=={"schema","kind","name","style","traits","composition","reference","seed"},"Invalid job fields")
-    require(j["schema"]==1 and j["kind"]=="character-img2img" and j["style"] in STYLES and j["composition"] in ("same","full"),"Invalid job type")
+    base={"schema","kind","name","style","traits","composition","reference","seed"}
+    require(isinstance(j,dict),"Invalid job")
+    require((type(j.get("schema")) is int and j["schema"]==1 and set(j)==base and j["kind"]=="character-img2img") or (type(j.get("schema")) is int and j["schema"]==2 and set(j)==base|{"prompt"} and j["kind"] in ("character-img2img","character-txt2img")),"Invalid job fields")
+    require(isinstance(j["style"],str) and j["style"] in STYLES and j["composition"] in ("same","full"),"Invalid job type")
+    if j["schema"]==2:require(isinstance(j["prompt"],str) and len(j["prompt"])<=600,"Invalid prompt")
     for k,n in (("name",60),("traits",400)):
         require(isinstance(j[k],str) and len(j[k])<=n,"Invalid text")
     require(type(j["seed"]) is int and 0<=j["seed"]<2**32,"Invalid seed")
+    if j["kind"]=="character-txt2img":
+        require(j["reference"] is None and j["composition"]=="full" and bool(j["prompt"].strip()),"Text generation requires a prompt and no reference")
+        return j,None,None
     require(isinstance(j["reference"],str) and len(j["reference"])<=800000,"Invalid image")
     m=re.fullmatch(r"data:image/(png|jpeg);base64,([A-Za-z0-9+/=]+)",j["reference"])
     require(m is not None,"Invalid image data")
@@ -36,18 +42,24 @@ def parse_job(path):
     return j,raw,m[1]
 def graph(j,checkpoint,filename):
     require(re.fullmatch(r"[A-Za-z0-9_. -]{1,160}\.safetensors",checkpoint) is not None and ".." not in checkpoint,"Use a reviewed local safetensors checkpoint basename")
-    positive=STYLES[j["style"]]+", same person as reference, preserve facial structure, hairstyle, beard, outfit colors and clothing details, accessories, proportions; "+j["traits"]
-    if j["composition"]=="full":positive+=", full-body character illustration, neutral standing pose; missing anatomy is estimated"
-    else:positive+=", keep reference framing and pose"
+    text_mode=j["kind"]=="character-txt2img"
+    positive=STYLES[j["style"]]+", "+j.get("prompt","")
+    if not text_mode:positive+=", same person as reference, preserve facial structure, hairstyle, beard, outfit colors and clothing details, accessories, proportions; "+j["traits"]
+    else:positive+=", full-body character, neutral standing pose, both arms visible, clean light plain background, consistent outfit"
+    if not text_mode and j["composition"]=="full":positive+=", full-body character illustration, neutral standing pose; missing anatomy is estimated"
+    elif not text_mode:positive+=", keep reference framing and pose"
     def n(c,**inputs):return {"class_type":c,"inputs":inputs}
-    return {"1":n("CheckpointLoaderSimple",ckpt_name=checkpoint),
+    g={"1":n("CheckpointLoaderSimple",ckpt_name=checkpoint),
       "2":n("LoadImage",image=filename),
       "3":n("VAEEncode",pixels=["2",0],vae=["1",2]),
       "4":n("CLIPTextEncode",clip=["1",1],text=positive),
       "5":n("CLIPTextEncode",clip=["1",1],text="generic substitute face, different hairstyle, different clothing, extra limbs, malformed hands, watermark, text"),
-      "6":n("KSampler",model=["1",0],positive=["4",0],negative=["5",0],latent_image=["3",0],seed=j["seed"],steps=24,cfg=6.0,sampler_name="euler",scheduler="normal",denoise=.45 if j["composition"]=="same" else .65),
+      "6":n("KSampler",model=["1",0],positive=["4",0],negative=["5",0],latent_image=["3",0],seed=j["seed"],steps=24,cfg=6.0,sampler_name="euler",scheduler="normal",denoise=1.0 if text_mode else .45 if j["composition"]=="same" else .65),
       "7":n("VAEDecode",samples=["6",0],vae=["1",2]),
       "8":n("SaveImage",images=["7",0],filename_prefix="VMotionCharacter")}
+    if text_mode:
+        del g["2"];g["3"]=n("EmptyLatentImage",width=512,height=768,batch_size=1)
+    return g
 def request(path,data=None,ctype=None,limit=2**20):
     h={"Content-Type":ctype} if ctype else {}
     with OPENER.open(Request(BASE+path,data=data,headers=h),timeout=15) as r:
@@ -62,11 +74,13 @@ def run(job,checkpoint,output,timeout=900):
     options=json_call("/object_info/CheckpointLoaderSimple")
     names=options["CheckpointLoaderSimple"]["input"]["required"]["ckpt_name"][0]
     require(checkpoint in names,"Reviewed checkpoint not installed")
-    filename="vmotion-"+uuid.uuid4().hex+"."+("jpg" if ext=="jpeg" else ext)
-    boundary=uuid.uuid4().hex
-    header=("--"+boundary+"\r\nContent-Disposition: form-data; name=\"image\"; filename=\""+filename+"\"\r\nContent-Type: image/"+ext+"\r\n\r\n").encode()
-    upload=json.loads(request("/upload/image",header+raw+("\r\n--"+boundary+"--\r\n").encode(),"multipart/form-data; boundary="+boundary))
-    require(upload.get("name")==filename and upload.get("subfolder","")=="" and upload.get("type","input")=="input","Unexpected image receipt")
+    filename=None
+    if raw is not None:
+        filename="vmotion-"+uuid.uuid4().hex+"."+("jpg" if ext=="jpeg" else ext)
+        boundary=uuid.uuid4().hex
+        header=("--"+boundary+"\r\nContent-Disposition: form-data; name=\"image\"; filename=\""+filename+"\"\r\nContent-Type: image/"+ext+"\r\n\r\n").encode()
+        upload=json.loads(request("/upload/image",header+raw+("\r\n--"+boundary+"--\r\n").encode(),"multipart/form-data; boundary="+boundary))
+        require(upload.get("name")==filename and upload.get("subfolder","")=="" and upload.get("type","input")=="input","Unexpected image receipt")
     prompt=graph(j,checkpoint,filename)
     receipt=json_call("/prompt",{"prompt":prompt,"client_id":uuid.uuid4().hex})
     pid=receipt.get("prompt_id","")
@@ -84,7 +98,7 @@ def run(job,checkpoint,output,timeout=900):
                 data=request("/view?"+urlencode({"filename":item["filename"],"subfolder":"","type":"output"}),limit=20*1024*1024)
                 require(data.startswith(bytes.fromhex("89504e470d0a1a0a")),"PNG output required")
                 with output.open("xb") as f:f.write(data)
-                return {"sha256":hashlib.sha256(data).hexdigest(),"reference_sha256":hashlib.sha256(raw).hexdigest(),"prompt_id":pid,"review_required":True,"publication_authorized":False}
+                return {"sha256":hashlib.sha256(data).hexdigest(),"reference_sha256":hashlib.sha256(raw).hexdigest() if raw is not None else None,"prompt_id":pid,"review_required":True,"publication_authorized":False}
             if result.get("status",{}).get("completed"):raise ValueError("Completed without an image")
         time.sleep(2)
     raise TimeoutError("Polling limit reached; the local ComfyUI job may still be running. Inspect its queue before retrying.")
