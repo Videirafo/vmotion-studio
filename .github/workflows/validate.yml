@@ -41,3 +41,8 @@ jobs:
         env:
           HYPERVIDEIRA_SKILL_REPO: ${{ github.workspace }}/.hypervideira-qa
         run: python -B -m unittest discover -s local-ai -p 'test_prompt_bridge.py' -v
+
+      - name: Verify guidance panel contract
+        env:
+          HYPERVIDEIRA_SKILL_REPO: ${{ github.workspace }}/.hypervideira-qa
+        run: node test-hyper-guidance.mjs
