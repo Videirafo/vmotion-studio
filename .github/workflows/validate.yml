@@ -25,3 +25,19 @@ jobs:
       - run: node test-articulated-import.mjs
       - run: python -B -m unittest discover -s desktop -p 'test_*.py'
       - run: python -B -m unittest discover -s local-ai -p 'test_*.py'
+
+      - name: Checkout reviewed HyperVideiraSkill
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: Videirafo/hypervideira-skill
+          ref: 944be8a2ee6c43e3230e4d4366b8932dc66fba04
+          path: .hypervideira-qa
+          persist-credentials: false
+      - name: Verify creative integration
+        env:
+          HYPERVIDEIRA_SKILL_REPO: ${{ github.workspace }}/.hypervideira-qa
+        run: python -B -m unittest discover -s local-ai -p 'test_*guided*.py' -v
+      - name: Verify pinned prompt bridge
+        env:
+          HYPERVIDEIRA_SKILL_REPO: ${{ github.workspace }}/.hypervideira-qa
+        run: python -B -m unittest discover -s local-ai -p 'test_prompt_bridge.py' -v
