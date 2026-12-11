@@ -8,6 +8,8 @@ ROOT=Path(__file__).resolve().parents[1]
 # Exact renderer assets only; no project JSON, media, git data, or arbitrary user files.
 PUBLIC={"offline-render.html","workspace.css","offline-render.mjs","production-job.mjs","compute-motion.mjs","deformable-rig.mjs","diorama-core.mjs","diorama-scene.mjs","story.mjs","story-worlds.mjs","story-performance.mjs","story-direction.mjs","full-character.mjs","character-library.mjs","3d/three.module.js","3d/three.core.js"}
 class Handler(SimpleHTTPRequestHandler):
+    # Module scripts need a JavaScript MIME type, independent of OS registry.
+    extensions_map={**SimpleHTTPRequestHandler.extensions_map, ".js":"text/javascript", ".mjs":"text/javascript"}
     def log_message(self,*args):pass
     def do_GET(self):
         path=unquote(urlsplit(self.path).path).lstrip("/")
