@@ -17,3 +17,6 @@ RAM requirements and reserves are conservative initial estimates, not measured p
 
 ## Remaining acceptance
 Integrate a live, authenticated fleet collector; verify S22 thermal API and voice/embedding models; compare pre/post RAM on the phone; test Magnitude in isolation on a supported host; run the Kaggle notebook in an authenticated private session; verify neural 3D outputs and validate the complete queue. This component intentionally does not mark these as done.
+
+## Evidence importer
+Use `python desktop/fleet_evidence.py evidence.json observations.json` before the planner. The input is a private local JSON object with schema "videira.compute.evidence/1", agents (a list of completed system.info command receipts), and s22 (null or an object containing status from the existing S22 worker and observed_at in ISO 8601 with timezone). The importer removes unrelated receipt fields, converts S22 KiB/bytes to MiB, and preserves unknown thermal, quota, capability and execution information. A collected resource sample alone is not proof of current workload readiness. Never commit real device receipts or identifiers into a public repository.
